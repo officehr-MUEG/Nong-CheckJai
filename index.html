@@ -152,7 +152,7 @@ r.slice(hi+1).forEach(a=>{const m=g(a,I.e).toLowerCase();if(!m)return;const y=(g
 STF=o;try{localStorage.setItem('ncjs',JSON.stringify(o))}catch(e){}$('#im').textContent='นำเข้าแล้ว '+Object.keys(o).length+' รายการ';if($('#em'))chk()})}
 function lkh(){return ID?'<div class="card g">✅ พบข้อมูลของคุณในทะเบียนบุคลากร ระบบจะกรอกให้อัตโนมัติ</div>':(/^[^@\s]+@mahidol\.ac\.th$/i.test(EM)?'<div class="mu">ไม่พบอีเมลนี้ในทะเบียนบุคลากร คุณจะกรอกข้อมูลเองในหน้าถัดไป</div>':'')}
 
-/* ===== ระบบประวัติรายบุคคล (ซิงก์ข้ามเครื่องจาก Google Sheet) ===== */
+/* ===== ระบบประวัติรายบุคคล (ดึงจาก Google Sheet เฉพาะอีเมลที่ล็อกอิน) ===== */
 let HP='m',RH={em:'',items:[],loading:false,err:''};
 function loadHist(email,force){
   const e=String(email||'').trim().toLowerCase();
@@ -170,15 +170,9 @@ function loadHist(email,force){
     .catch(()=>{RH={em:e,items:[],loading:false,loaded:true,err:'เชื่อมต่อฐานข้อมูลประวัติไม่สำเร็จ'};if(S.step==13)R(1)});
 }
 function getMergedHist(){
-  let loc=[];try{loc=JSON.parse(localStorage.getItem('ncjh')||'[]')}catch(e){}
   const em=EM.toLowerCase();
-  const useCloud=em&&RH.em===em?RH.items:[];
-  const all=[...useCloud];
-  loc.forEach(x=>{
-    if(!all.some(y=>Math.abs((y.t||0)-(x.t||0))<60000))all.push(x);
-  });
-  all.sort((a,b)=>(a.t||0)-(b.t||0));
-  return all;
+  if(!em||RH.em!==em)return[];
+  return RH.items.slice().sort((a,b)=>(a.t||0)-(b.t||0));
 }
 function chkHistEm(){
   const inp=$('#hem');if(!inp)return;
@@ -193,6 +187,14 @@ const A=Object.keys(G).sort().map(k=>({l:G[k].l,n:G[k].n,T:G[k].s/G[k].n})),al=D
 const dm=`<h2 style="margin-top:14px">${tx('📈 ผลรายมิติ (เฉลี่ยทุกรอบ)')}</h2>${radar(al)}${D.map((_,i)=>{if(al[i]==null)return'';const a=ok.map(e=>e.sc[i]).filter(x=>x!=null),d=a.length>1?a[a.length-1]-a[a.length-2]:null;return`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${DI[i]} ${dn(i)}</span><span><b>${r2(al[i]).toFixed(1)}</b> ${pill(lv(al[i]))}${d==null?'':d>2?' ↑':d<-2?' ↓':' →'}</span></div><div class="bar"><i style="width:${al[i]}%;background:${col(al[i])}"></i></div></div>`}).join('')}`;
 return`<div class="card hero"><h2>📊 ภาพรวมจากการทำทั้งหมด</h2><p>ทำแล้ว <b>${ok.length}</b> รอบ · คะแนนรวมเฉลี่ย <b>${r2(avg).toFixed(1)}</b> ${pill(lv(avg))}</p>${ix.length>1?`<p>${DI[ix[0]]} ${tx('ด้านที่เด่นที่สุด')}: <b>${dn(ix[0])}</b> (${tx('เฉลี่ย')} ${r2(al[ix[0]]).toFixed(1)})<br>${DI[lo]} ${tx('ด้านที่ควรดูแลเพิ่ม')}: <b>${dn(lo)}</b> (${tx('เฉลี่ย')} ${r2(al[lo]).toFixed(1)})</p>`:''}<div>${[['w','รายสัปดาห์'],['m','รายเดือน'],['y','รายปี']].map(([k,n])=>`<button class="btn ${HP==k?'':'l'}" style="padding:6px 14px;margin:2px" onclick="HP='${k}';R(1)">${n}</button>`).join('')}</div><div style="display:flex;gap:6px;align-items:flex-end;height:130px;margin-top:12px">${A.slice(-8).map(g=>`<div style="flex:1;text-align:center"><div class="mu" style="font-size:11px">${Math.round(g.T)}</div><div style="height:${Math.max(4,g.T*.8)}px;background:${col(g.T)};border-radius:6px 6px 0 0"></div><div class="mu" style="font-size:10px;line-height:1.2">${g.l}</div></div>`).join('')}</div>${dm}<ul>${A.slice().reverse().map((g,i,a)=>{const pv=a[i+1],d=pv?g.T-pv.T:null;return`<li><b>${g.l}</b> · ${g.n} ${tx('รอบ')} · ${tx('เฉลี่ย')} ${r2(g.T).toFixed(1)} ${pill(lv(g.T))}${d==null?'':d>2?' ↑':d<-2?' ↓':' →'}</li>`}).join('')}</ul><p>${L2?(df>2?'ช่วงล่าสุดคะแนนสูงขึ้นกว่าช่วงก่อนหน้า เยี่ยมมากเลย':df<-2?'ช่วงล่าสุดคะแนนลดลงเล็กน้อย ไม่เป็นไรนะ ลองกลับไปดูของขวัญเล็ก ๆ ให้ใจอีกครั้ง':'ช่วงล่าสุดคะแนนค่อนข้างคงที่ ดีมากที่ดูแลใจได้สม่ำเสมอ'):'ทำแบบประเมินต่อเนื่อง แล้วเราจะเห็นแนวโน้มของคุณชัดขึ้น'}</p></div>`}
 function hist(){
+  if(!EM){
+    return`<h2>🎟 ประวัติการทำแบบประเมิน</h2><div class="card"><label>กรอกอีเมลมหาวิทยาลัยเพื่อดูประวัติของคุณ<div class="eg"><input type="text" id="hem" placeholder="ชื่อจริง.นามสกุล 3 ตัวแรก" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key=='Enter')chkHistEm()"><b>@MAHIDOL.AC.TH</b></div></label><button class="btn" onclick="chkHistEm()">🔍 ค้นหาประวัติของฉัน</button></div><div class="nav"><button class="btn l" onclick="go(PV)">${t('back')}</button></div>`;
+  }
+  if(/^[^@\s]+@mahidol\.ac\.th$/i.test(EM)&&RH.em!==EM.toLowerCase()&&!RH.loading){setTimeout(()=>loadHist(EM),0)}
+  const h=getMergedHist();
+  const barTop=`<div class="card g" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span>👤 <b>${esc(EM)}</b> ${RH.loading?'(⏳ กำลังดึงประวัติจากระบบ…)':RH.err?'('+esc(RH.err)+')':''}</span><div><button class="btn l" style="padding:6px 12px" onclick="loadHist(EM,true)">🔄 รีเฟรช</button> <button class="btn l" style="padding:6px 12px" onclick="EM='';ID=null;RH={em:'',items:[],loading:false,err:''};R(1)">เปลี่ยนอีเมล</button></div></div>`;
+  return`<h2>🎟 ประวัติการทำแบบประเมิน</h2>`+barTop+(h.length?anaCard(h)+pa(h)+'<div class="nav np"><button class="btn" onclick="doPrint()">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><div id="pm" class="np mu"></div>':'')+(h.length?h.map((e,i)=>({e,i})).reverse().map(({e,i})=>{const l=e.T==null?null:lv(e.T),d=new Date(e.t);return`<div class="tk" onclick="HV=getMergedHist()[${i}];go(14)"><div class="tl"><div class="mu">${d.toLocaleDateString(LC(),{day:'numeric',month:'short',year:'numeric'})}</div><div class="mu">${d.toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'})}</div>${mas(l==null?1:l,40)}</div><div class="tr"><b>${tx('น้องเช็คใจ · รอบที่')} ${i+1}</b><div>${l==null?'':pill(l)} <b>${e.T==null?'-':r2(e.T).toFixed(1)}</b> / 100</div><div class="mini">${e.sc.map(s=>`<i style="height:${s==null?4:Math.max(4,s*.3)}px" class="b${s==null?1:lv(s)}"></i>`).join('')}</div></div></div>`}).join(''):(RH.loading?'':`<div class="card">ยังไม่มีประวัติการทำแบบประเมินของอีเมลนี้ในระบบ 🎫</div>`))+`<div class="nav"><button class="btn l" onclick="go(PV)">${t('back')}</button></div>`;
+}function hist(){
   if(EM&&/^[^@\s]+@mahidol\.ac\.th$/i.test(EM)&&RH.em!==EM.toLowerCase()&&!RH.loading){setTimeout(()=>loadHist(EM),0)}
   const h=getMergedHist();
   const loginBox=!EM?`<div class="card"><label>กรอกอีเมลมหาวิทยาลัยเพื่อดึงประวัติจากระบบกลาง<div class="eg"><input type="text" id="hem" placeholder="ชื่อจริง.นามสกุล 3 ตัวแรก" autocapitalize="characters" autocomplete="off" onkeydown="if(event.key=='Enter')chkHistEm()"><b>@MAHIDOL.AC.TH</b></div></label><button class="btn" onclick="chkHistEm()">🔍 ค้นหาประวัติของฉัน</button></div>`:`<div class="card g" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span>👤 <b>${esc(EM)}</b> ${RH.loading?'(⏳ กำลังดึงประวัติจากระบบ…)':RH.err?'('+esc(RH.err)+')':'(ซิงก์ข้อมูลแล้ว)'}</span><button class="btn l" style="padding:6px 12px" onclick="loadHist(EM,true)">🔄 รีเฟรช</button></div>`;
