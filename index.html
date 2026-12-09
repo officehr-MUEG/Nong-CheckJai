@@ -282,7 +282,7 @@ const u=by('unit'),l=by('line'),g=by('grp'),hid=u.hid||l.hid||g.hid;
 return{n:A.length,m,all:hid?{n:A.length,T:null}:st(A),unit:u,line:l,grp:g}}
 
 /* ===== ระยะที่ 2: ส่งผลเข้า Google Sheet + แดชบอร์ด (มีรหัสแอดมิน) ===== */
-const API='https://script.google.com/macros/s/AKfycbxcSaf17fPtAh-MhikCs256J_N3IOwN0wRuOWSd8JBmhAyCuz2dbD9LWVl3lHbr1akAtQ/exec';
+const API='https://script.google.com/macros/s/AKfycbxl_OaFLzvJ3jL_0o8VAsbmxt5-oEna0R4QzVfaNZYfbJJKpSD-w8FMhiqxy70nD6Oq8Q/exec';
 const MN=5,UL=['ภาควิชาวิศวกรรมคอมพิวเตอร์','ภาควิชาวิศวกรรมเคมี','ภาควิชาวิศวกรรมเครื่องกล','ภาควิชาวิศวกรรมชีวการแพทย์','ภาควิชาวิศวกรรมไฟฟ้า','ภาควิชาวิศวกรรมโยธาและสิ่งแวดล้อม','ภาควิชาวิศวกรรมอุตสาหการ','กลุ่มสาขาวิชาเทคโนโลยีการจัดการระบบสารสนเทศ','กลุ่มสาขาวิชาโลจิสติกส์และระบบขนส่งทางราง','ศูนย์เครือข่ายวิจัยประยุกต์ทางเทคโนโลยี','ศูนย์การจัดการโลจิสติกส์','สำนักงานคณบดี','สำนักงานจัดการกลยุทธ์','สำนักงานการศึกษา','สำนักวิจัย นวัตกรรม และบริการวิชาการ'];
 let SS=0,DB={},AK='';
 function UN(s){s=String(s||'').replace(/\s/g,'');const h=x=>s.includes(x);
